@@ -4,9 +4,9 @@ add_executable(iosvk-info
     src/ViewController.m
 )
 
-target_include_directories(iosvk-info PRIVATE ${PROJECT_SOURCE_DIR}/include)
+target_include_directories(iosvk-info PRIVATE ${PROJECT_SOURCE_DIR}/external/Vulkan-Headers/include)
 target_compile_options(iosvk-info PRIVATE -Wall -Wextra -fobjc-arc)
-target_link_libraries(iosvk-info PRIVATE libiosvk "-framework UIKit" "-framework Foundation" "-framework Metal")
+target_link_libraries(iosvk-info PRIVATE "-framework UIKit" "-framework Foundation")
 set_target_properties(iosvk-info PROPERTIES
     MACOSX_BUNDLE_GUI_IDENTIFIER "net.rktlvr.iosvk.info"
     MACOSX_BUNDLE_BUNDLE_NAME "iOS-VK Info"
@@ -15,8 +15,7 @@ set_target_properties(iosvk-info PROPERTIES
 )
 
 file(GLOB IOSVK_ICON_FILES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/Resources/*.png")
-set_property(TARGET iosvk-info APPEND PROPERTY LINK_DEPENDS
-    "${CMAKE_CURRENT_SOURCE_DIR}/Info.plist" ${IOSVK_ICON_FILES})
+set_property(TARGET iosvk-info APPEND PROPERTY LINK_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/Info.plist" ${IOSVK_ICON_FILES})
 
 set(IOSVK_APP_DIR "${CMAKE_CURRENT_BINARY_DIR}/iosvk-info.app")
 

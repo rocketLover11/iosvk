@@ -1,7 +1,9 @@
 #import "ViewController.h"
-#include "vulkan/vulkan_core.h"
 
 #import <vulkan/vulkan.h>
+
+#include <dlfcn.h>
+#include <stdlib.h>
 
 @interface ViewController ()
 @property (strong, nonatomic) UITextView* informationView;
@@ -42,12 +44,40 @@
 - (void)loadVulkanInformation {
     NSMutableString* output = [NSMutableString string];
 
+    static const char* kLibraryPath = "/usr/lib/libiosvk.dylib";
+    void* library = dlopen(kLibraryPath, RTLD_NOW | RTLD_LOCAL);
+    if (!library) {
+        [output appendFormat:@"Could not load %s\n%s\n", kLibraryPath, dlerror()];
+        self.informationView.text = output;
+        return;
+    }
+
+    [output appendFormat:@"Loaded %s\n\n", kLibraryPath];
+    [self appendInformationFromLibrary:library to:output];
+    self.informationView.text = output;
+
+    dlclose(library);
+}
+
+- (void)appendInformationFromLibrary:(void*)library to:(NSMutableString*)output {
+    PFN_vkGetInstanceProcAddr getInstanceProcAddr = (PFN_vkGetInstanceProcAddr)dlsym(library, "vkGetInstanceProcAddr");
+    if (!getInstanceProcAddr) {
+        [output appendString:@"vkGetInstanceProcAddr not found in library.\n"];
+        return;
+    }
+
+    PFN_vkCreateInstance createInstance = (PFN_vkCreateInstance)getInstanceProcAddr(NULL, "vkCreateInstance");
+    if (!createInstance) {
+        [output appendString:@"vkCreateInstance not available.\n"];
+        return;
+    }
+
     VkApplicationInfo app = {0};
     app.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
     app.pApplicationName = "iOS-VK Info";
-    app.applicationVersion = VK_MAKE_VERSION(1, 0, 0);
+    app.applicationVersion = VK_MAKE_API_VERSION(0, 1, 0, 0);
     app.pEngineName = "iosvk";
-    app.engineVersion = VK_MAKE_VERSION(0, 0, 2);
+    app.engineVersion = VK_MAKE_API_VERSION(0, 0, 0, 2);
     app.apiVersion = VK_API_VERSION_1_0;
 
     VkInstanceCreateInfo ci = {0};
@@ -55,35 +85,46 @@
     ci.pApplicationInfo = &app;
 
     VkInstance instance = NULL;
-    VkResult result = vkCreateInstance(&ci, NULL, &instance);
+    VkResult result = createInstance(&ci, NULL, &instance);
     if (result != VK_SUCCESS) {
         [output appendFormat:@"vkCreateInstance failed: %d\n", result];
-        self.informationView.text = output;
+        return;
+    }
+
+    PFN_vkDestroyInstance destroyInstance = (PFN_vkDestroyInstance)getInstanceProcAddr(instance, "vkDestroyInstance");
+    PFN_vkEnumeratePhysicalDevices enumerateDevices = (PFN_vkEnumeratePhysicalDevices)getInstanceProcAddr(instance, "vkEnumeratePhysicalDevices");
+    PFN_vkGetPhysicalDeviceProperties getProperties = (PFN_vkGetPhysicalDeviceProperties)getInstanceProcAddr(instance, "vkGetPhysicalDeviceProperties");
+
+    if (!destroyInstance) {
+        [output appendString:@"vkDestroyInstance not available (instance leaked).\n"];
+        return;
+    }
+    if (!enumerateDevices || !getProperties) {
+        [output appendString:@"Required instance functions are missing.\n"];
+        destroyInstance(instance, NULL);
         return;
     }
 
     uint32_t deviceCount = 0;
-    result = vkEnumeratePhysicalDevices(instance, &deviceCount, NULL);
+    result = enumerateDevices(instance, &deviceCount, NULL);
     if (result != VK_SUCCESS || deviceCount == 0) {
         [output appendString:@"No Vulkan physical devices found.\n"];
-        vkDestroyInstance(instance, NULL);
-        self.informationView.text = output;
+        destroyInstance(instance, NULL);
         return;
     }
 
-    VkPhysicalDevice *devices = calloc(deviceCount, sizeof(VkPhysicalDevice));
+    VkPhysicalDevice* devices = calloc(deviceCount, sizeof(VkPhysicalDevice));
     if (!devices) {
         [output appendString:@"Out of memory.\n"];
-        vkDestroyInstance(instance, NULL);
-        self.informationView.text = output;
+        destroyInstance(instance, NULL);
         return;
     }
 
-    result = vkEnumeratePhysicalDevices(instance, &deviceCount, devices);
+    result = enumerateDevices(instance, &deviceCount, devices);
     if (result == VK_SUCCESS) {
         for (uint32_t i = 0; i < deviceCount; ++i) {
             VkPhysicalDeviceProperties properties = {0};
-            vkGetPhysicalDeviceProperties(devices[i], &properties);
+            getProperties(devices[i], &properties);
             [output appendFormat:
                 @"GPU %u\n"
                 @"-------------------------\n"
@@ -96,12 +137,12 @@
                 properties.deviceName,
                 properties.vendorID,
                 properties.deviceID,
-                properties.driverVersion >> 22,
-                (properties.driverVersion >> 12) & 0x3ff,
-                properties.driverVersion & 0xfff,
-                properties.apiVersion >> 22,
-                (properties.apiVersion >> 12) & 0x3ff,
-                properties.apiVersion & 0xfff
+                VK_API_VERSION_MAJOR(properties.driverVersion),
+                VK_API_VERSION_MINOR(properties.driverVersion),
+                VK_API_VERSION_PATCH(properties.driverVersion),
+                VK_API_VERSION_MAJOR(properties.apiVersion),
+                VK_API_VERSION_MINOR(properties.apiVersion),
+                VK_API_VERSION_PATCH(properties.apiVersion)
             ];
         }
     } else {
@@ -109,8 +150,6 @@
     }
 
     free(devices);
-    vkDestroyInstance(instance, NULL);
-
-    self.informationView.text = output;
+    destroyInstance(instance, NULL);
 }
 @end

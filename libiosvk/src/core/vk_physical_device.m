@@ -30,7 +30,7 @@ static VkResult vk_physical_device_initialize(VkInstance instance) {
 
     VkPhysicalDeviceProperties* properties = &physicalDevice->properties;
     properties->apiVersion = VK_API_VERSION_1_0;
-    properties->driverVersion = VK_MAKE_VERSION(0, 0, 2);
+    properties->driverVersion = VK_MAKE_VERSION(0, 0, 4);
     properties->vendorID = 0;
     properties->deviceID = 0;
     properties->deviceType = VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU;

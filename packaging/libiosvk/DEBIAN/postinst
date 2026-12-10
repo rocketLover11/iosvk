@@ -1,0 +1,12 @@
+#!/bin/sh
+set -e
+
+LIB="/usr/lib/libiosvk.dylib"
+
+# Unsigned dylibs will not load on a jailbroken device; pseudo-sign it.
+if [ -f "$LIB" ]; then
+    chmod 755 "$LIB"
+    /usr/bin/ldid -S "$LIB"
+fi
+
+exit 0
