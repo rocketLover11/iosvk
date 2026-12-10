@@ -1,12 +1,12 @@
 cmake_minimum_required(VERSION 3.25)
-project(iosvk LANGUAGES C OBJC)
+set(IOSVK_LIB_VERSION "0.0.4")
+set(IOSVK_INFO_VERSION "1.0.2")
+
+project(iosvk VERSION ${IOSVK_LIB_VERSION} LANGUAGES C OBJC)
 
 set(CMAKE_OBJC_STANDARD 11)
 set(CMAKE_OBJC_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-
-set(IOSVK_LIB_VERSION "0.0.2")
-set(IOSVK_INFO_VERSION "1.0.1")
 
 set(IOSVK_PHONE_SSH_TARGET "iphone" CACHE STRING "SSH host alias for the iPhone")
 
@@ -40,13 +40,15 @@ set(CPACK_DEBIAN_PACKAGE_MAINTAINER "Gideon Fisher")
 set(CPACK_DEBIAN_IOSVK_PACKAGE_NAME "libiosvk")
 set(CPACK_DEBIAN_IOSVK_PACKAGE_ARCHITECTURE "${IOSVK_ARCH}")
 set(CPACK_DEBIAN_IOSVK_PACKAGE_SECTION "Development")
+set(CPACK_DEBIAN_IOSVK_PACKAGE_DEPENDS "ldid")
+set(CPACK_DEBIAN_IOSVK_PACKAGE_CONTROL_EXTRA "${CMAKE_SOURCE_DIR}/packaging/libiosvk/DEBIAN/postinst")
 set(CPACK_DEBIAN_IOSVK_DESCRIPTION "A library for using Vulkan on iOS using Metal")
 set(CPACK_DEBIAN_IOSVK_FILE_NAME "libiosvk_${IOSVK_LIB_VERSION}_${IOSVK_ARCH}.deb")
 
 set(CPACK_DEBIAN_IOSVK_INFO_PACKAGE_NAME "iosvk-info")
 set(CPACK_DEBIAN_IOSVK_INFO_PACKAGE_ARCHITECTURE "${IOSVK_ARCH}")
 set(CPACK_DEBIAN_IOSVK_INFO_PACKAGE_SECTION "Utilities")
-set(CPACK_DEBIAN_IOSVK_INFO_PACKAGE_DEPENDS "ldid")
+set(CPACK_DEBIAN_IOSVK_INFO_PACKAGE_DEPENDS "ldid, libiosvk")
 set(CPACK_DEBIAN_IOSVK_INFO_DESCRIPTION "An app for checking iOS-VK info")
 set(CPACK_DEBIAN_IOSVK_INFO_FILE_NAME "iosvk-info_${IOSVK_INFO_VERSION}_${IOSVK_ARCH}.deb")
 set(CPACK_DEBIAN_IOSVK_INFO_PACKAGE_CONTROL_EXTRA "${CMAKE_SOURCE_DIR}/packaging/iosvk-info/DEBIAN/postinst")
@@ -57,11 +59,11 @@ find_program(IOSVK_SSH_EXECUTABLE ssh REQUIRED)
 find_program(IOSVK_SCP_EXECUTABLE scp REQUIRED)
 
 add_custom_target(iosvk-build)
- 
+
 if(IOSVK_BUILD_LIBRARY)
     add_dependencies(iosvk-build libiosvk)
 endif()
- 
+
 if(IOSVK_BUILD_INFO_APP)
     add_dependencies(iosvk-build iosvk-info)
 endif()
@@ -78,12 +80,12 @@ add_custom_target(iosvk-package
     WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
     USES_TERMINAL
 )
- 
+
 add_dependencies(iosvk-package iosvk-build)
- 
+
 set(IOSVK_LIBRARY_PACKAGE "${CMAKE_BINARY_DIR}/libiosvk_${IOSVK_LIB_VERSION}_${IOSVK_ARCH}.deb")
 set(IOSVK_INFO_PACKAGE "${CMAKE_BINARY_DIR}/iosvk-info_${IOSVK_INFO_VERSION}_${IOSVK_ARCH}.deb")
- 
+
 add_custom_target(iosvk-install-phone
     COMMAND "${IOSVK_SCP_EXECUTABLE}" "${IOSVK_LIBRARY_PACKAGE}" "${IOSVK_PHONE_SSH_TARGET}:/tmp/libiosvk.deb"
     COMMAND "${IOSVK_SCP_EXECUTABLE}" "${IOSVK_INFO_PACKAGE}" "${IOSVK_PHONE_SSH_TARGET}:/tmp/iosvk-info.deb"
