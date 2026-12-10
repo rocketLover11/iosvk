@@ -1,0 +1,13 @@
+#!/bin/sh
+set -e
+
+APP="/Applications/iosvk-info.app"
+EXEC="$APP/iosvk-info"
+
+if [ -f "$EXEC" ]; then
+    chmod 755 "$EXEC"
+    /usr/bin/ldid -S "$EXEC"
+    /usr/bin/uicache -p "$APP"
+fi
+
+exit 0
