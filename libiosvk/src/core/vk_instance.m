@@ -1,6 +1,4 @@
 #include "backend/metal/vk_metal_backend.h"
-#import <Foundation/Foundation.h>
-
 #include "vk_instance_internal.h"
 
 #include "vulkan/vulkan.h"
@@ -58,7 +56,7 @@ void VKAPI_CALL vkDestroyInstance(VkInstance instance, const VkAllocationCallbac
     (void)pAllocator;
 
     if (!instance) return;
-    vk_metal_device_destroy(instance->metalDevice);
+    vk_physical_device_destroy(instance->physicalDevice);
     free(instance->applicationName);
     free(instance->engineName);
     free(instance);
@@ -72,9 +70,9 @@ VkResult VKAPI_CALL vkEnumerateInstanceVersion(uint32_t* pApiVersion) {
 }
 
 VkResult VKAPI_CALL vkEnumerateInstanceLayerProperties(uint32_t* pPropertyCount, VkLayerProperties* pProperties) {
-    if (!pPropertyCount) return VK_ERROR_INITIALIZATION_FAILED;
-    if (pProperties && *pPropertyCount > 0) return VK_ERROR_INITIALIZATION_FAILED;
+    (void)pProperties;
 
+    if (!pPropertyCount) return VK_ERROR_INITIALIZATION_FAILED;
     *pPropertyCount = 0;
 
     return VK_SUCCESS;
@@ -82,10 +80,9 @@ VkResult VKAPI_CALL vkEnumerateInstanceLayerProperties(uint32_t* pPropertyCount,
 
 VkResult VKAPI_CALL vkEnumerateInstanceExtensionProperties(const char* pLayerName, uint32_t* pPropertyCount, VkExtensionProperties* pProperties) {
     (void)pLayerName;
+    (void)pProperties;
 
     if (!pPropertyCount) return VK_ERROR_INITIALIZATION_FAILED;
-    if (pProperties && *pPropertyCount > 0) return VK_ERROR_INITIALIZATION_FAILED;
-
     *pPropertyCount = 0;
 
     return VK_SUCCESS;
