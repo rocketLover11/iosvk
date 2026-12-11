@@ -30,9 +30,8 @@ static VkResult vk_physical_device_initialize(VkInstance instance) {
 
     VkPhysicalDeviceProperties* properties = &physicalDevice->properties;
     properties->apiVersion = VK_API_VERSION_1_0;
-    properties->driverVersion = VK_MAKE_VERSION(0, 0, 4);
-    properties->vendorID = 0;
-    properties->deviceID = 0;
+    properties->driverVersion = VK_MAKE_VERSION(IOSVK_VERSION_MAJOR, IOSVK_VERSION_MINOR, IOSVK_VERSION_PATCH);
+    vk_metal_device_get_ids(metalDevice, &properties->vendorID, &properties->deviceID);
     properties->deviceType = VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU;
     vk_metal_device_get_name(metalDevice, properties->deviceName, sizeof(properties->deviceName));
 
