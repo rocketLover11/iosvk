@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.25)
 set(IOSVK_LIB_VERSION "0.0.5")
-set(IOSVK_INFO_VERSION "1.0.2")
+set(IOSVK_INFO_VERSION "1.1.0")
 
 project(iosvk VERSION ${IOSVK_LIB_VERSION} LANGUAGES C OBJC)
 

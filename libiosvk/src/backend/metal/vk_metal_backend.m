@@ -107,20 +107,12 @@ void vk_metal_device_get_ids(VkMetalDevice handle, uint32_t *vendorId, uint32_t 
         if (realId == 0) {
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
-            if (@available(iOS 12.0, *)) {
-                if ([device supportsFeatureSet:MTLFeatureSet_iOS_GPUFamily5_v1]) realId = 0x8020;
-            }
-            if (realId == 0 && @available(iOS 11.0, *)) {
-                if ([device supportsFeatureSet:MTLFeatureSet_iOS_GPUFamily4_v1]) realId = 0x8015;
-            }
-            if (realId == 0 && @available(iOS 9.0, *)) {
-                if ([device supportsFeatureSet:MTLFeatureSet_iOS_GPUFamily3_v1]) realId = 0x8010;
-            }
-            if (realId == 0) {
-                if ([device supportsFeatureSet:MTLFeatureSet_iOS_GPUFamily2_v1]) realId = 0x7000;
-                else if ([device supportsFeatureSet:MTLFeatureSet_iOS_GPUFamily1_v1]) realId = 0x8960;
-                else realId = 0x0001;
-            }
+            if ([device supportsFeatureSet:MTLFeatureSet_iOS_GPUFamily5_v1]) realId = 0x8020;
+            else if ([device supportsFeatureSet:MTLFeatureSet_iOS_GPUFamily4_v1]) realId = 0x8015;
+            else if ([device supportsFeatureSet:MTLFeatureSet_iOS_GPUFamily3_v1]) realId = 0x8010;
+            else if ([device supportsFeatureSet:MTLFeatureSet_iOS_GPUFamily2_v1]) realId = 0x7000;
+            else if ([device supportsFeatureSet:MTLFeatureSet_iOS_GPUFamily1_v1]) realId = 0x8960;
+            else realId = 0x0001;
 #pragma clang diagnostic pop
         }
 
